@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishAlert+ Status</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <header class="popup-header">
+            <div class="brand">
+                <i class="fa-solid fa-shield-halved logo"></i>
+                <span class="brand-name">PhishAlert<span>+</span></span>
+            </div>
+            <a href="http://localhost:8000" target="_blank" class="dashboard-icon-btn" title="Open Security Dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+            </a>
+        </header>
+
+        <!-- Status Card -->
+        <div class="status-panel">
+            <div class="status-circle checking" id="status-ring">
+                <i class="fa-solid fa-circle-notch fa-spin status-icon" id="status-icon"></i>
+            </div>
+            <h2 class="status-title" id="status-text">Checking website...</h2>
+            <p class="status-subtitle" id="status-subtext">Verifying security parameters</p>
+        </div>
+
+        <!-- Info Details Panel -->
+        <div class="info-panel glass">
+            <div class="info-row">
+                <span class="info-label">Domain:</span>
+                <span class="info-value" id="info-domain">Evaluating...</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Safety Score:</span>
+                <span class="info-value score-value checking" id="info-score">-</span>
+            </div>
+            <div class="reasons-preview" id="reasons-preview">
+                Loading safety criteria...
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-panel">
+            <button class="btn btn-danger btn-block" id="btn-report-site">
+                <i class="fa-solid fa-triangle-exclamation"></i> Report as Phishing
+            </button>
+            <button class="btn btn-success btn-block hidden" id="btn-whitelist-site">
+                <i class="fa-solid fa-shield-halved"></i> Trust this website
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="popup-footer">
+            <span class="protection-text"><i class="fa-solid fa-circle-check"></i> Real-time shielding active</span>
+            <span class="connection-status online" id="server-status">Online</span>
+        </footer>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

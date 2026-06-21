@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishAlert+ Security Control Center</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>PhishAlert<span>+</span></h1>
+                    <p>Security Center</p>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="logs">
+                    <i class="fa-solid fa-list-check"></i> <span>Scan Logs</span>
+                </button>
+                <button class="nav-btn" data-tab="manager">
+                    <i class="fa-solid fa-list-ol"></i> <span>Domain Lists</span>
+                </button>
+                <button class="nav-btn" data-tab="report">
+                    <i class="fa-solid fa-triangle-exclamation"></i> <span>Report Threat</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-indicator-container">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">Server Online</span>
+                </div>
+                <div class="api-address">localhost:8000</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h2 id="tab-title">Security Dashboard</h2>
+                    <p id="tab-subtitle">Real-time web browsing threat analytics</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh">
+                        <i class="fa-solid fa-rotate"></i> Refresh
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                        <span class="username">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-content active">
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon icon-blue"><i class="fa-solid fa-globe"></i></div>
+                        <div class="stat-data">
+                            <h3 id="stat-total-scans">0</h3>
+                            <p>Total Scans</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass border-danger">
+                        <div class="stat-icon icon-red"><i class="fa-solid fa-bug"></i></div>
+                        <div class="stat-data">
+                            <h3 id="stat-dangerous">0</h3>
+                            <p>Dangerous Sites</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass border-warning">
+                        <div class="stat-icon icon-yellow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-data">
+                            <h3 id="stat-suspicious">0</h3>
+                            <p>Suspicious Sites</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass border-success">
+                        <div class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-data">
+                            <h3 id="stat-safe">0</h3>
+                            <p>Safe Sites</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon icon-purple"><i class="fa-solid fa-flag"></i></div>
+                        <div class="stat-data">
+                            <h3 id="stat-reports">0</h3>
+                            <p>User Reports</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container glass">
+                        <h4>Scan Activities (Last 7 Days)</h4>
+                        <div class="canvas-wrapper">
+                            <canvas id="scanActivityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container glass">
+                        <h4>Threat Distribution</h4>
+                        <div class="canvas-wrapper flex-center">
+                            <canvas id="threatPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Row -->
+                <div class="summary-grid">
+                    <div class="card glass flex-column flex-2">
+                        <div class="card-header">
+                            <h4>Recent High-Risk Hits</h4>
+                            <button class="text-btn" id="go-to-logs">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Domain</th>
+                                        <th>Risk Score</th>
+                                        <th>Status</th>
+                                        <th>Time Checked</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-threats-tbody">
+                                    <!-- Populated dynamically -->
+                                    <tr><td colspan="4" class="text-center font-muted">Loading metrics...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass flex-column flex-1">
+                        <div class="card-header">
+                            <h4>Most Visited Domains</h4>
+                        </div>
+                        <ul class="top-list" id="top-domains-list">
+                            <!-- Populated dynamically -->
+                            <li class="text-center font-muted">Loading metrics...</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scan Logs Tab -->
+            <section id="tab-logs" class="tab-content">
+                <div class="card glass">
+                    <div class="logs-header-actions">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="log-search" placeholder="Search by URL or domain...">
+                        </div>
+                        <div class="filter-group">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn text-success" data-filter="safe">Safe</button>
+                            <button class="filter-btn text-warning" data-filter="suspicious">Suspicious</button>
+                            <button class="filter-btn text-danger" data-filter="dangerous">Dangerous</button>
+                        </div>
+                        <button class="btn btn-danger-outline" id="btn-clear-logs">
+                            <i class="fa-solid fa-trash-can"></i> Clear History
+                        </button>
+                    </div>
+
+                    <div class="table-responsive margin-top-20">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>URL</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                    <th>Details/Triggered Heuristics</th>
+                                    <th>Timestamp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <!-- Populated dynamically -->
+                                <tr><td colspan="6" class="text-center font-muted">Loading logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Domain Lists Tab (Manager) -->
+            <section id="tab-manager" class="tab-content">
+                <div class="manager-grid">
+                    <!-- Whitelist Section -->
+                    <div class="card glass border-success">
+                        <div class="card-header">
+                            <div class="header-with-badge">
+                                <h4>Safe Domain Whitelist</h4>
+                                <span class="badge badge-success" id="whitelist-count">0</span>
+                            </div>
+                        </div>
+                        <p class="font-muted margin-bottom-15">Domains added to the whitelist bypass heuristic scanning entirely and are marked safe.</p>
+                        
+                        <form id="whitelist-form" class="inline-form">
+                            <input type="text" id="whitelist-domain" placeholder="example.com" required>
+                            <input type="text" id="whitelist-reason" placeholder="Reason (optional)">
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-plus"></i> Add</button>
+                        </form>
+
+                        <div class="search-box margin-top-15">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="whitelist-search" placeholder="Search whitelist...">
+                        </div>
+
+                        <div class="table-responsive list-table-wrapper margin-top-10">
+                            <table class="table compact-table">
+                                <thead>
+                                    <tr>
+                                        <th>Domain</th>
+                                        <th>Reason</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="whitelist-tbody">
+                                    <tr><td colspan="3" class="text-center font-muted">Loading list...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Blacklist Section -->
+                    <div class="card glass border-danger">
+                        <div class="card-header">
+                            <div class="header-with-badge">
+                                <h4>Block List (Blacklist)</h4>
+                                <span class="badge badge-danger" id="blacklist-count">0</span>
+                            </div>
+                        </div>
+                        <p class="font-muted margin-bottom-15">Domains in this list will be intercepted and blocked automatically by the browser extension.</p>
+                        
+                        <form id="blacklist-form" class="inline-form">
+                            <input type="text" id="blacklist-domain" placeholder="malicious-site.tk" required>
+                            <input type="text" id="blacklist-reason" placeholder="Reason (optional)">
+                            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-plus"></i> Block</button>
+                        </form>
+
+                        <div class="search-box margin-top-15">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="blacklist-search" placeholder="Search blacklist...">
+                        </div>
+
+                        <div class="table-responsive list-table-wrapper margin-top-10">
+                            <table class="table compact-table">
+                                <thead>
+                                    <tr>
+                                        <th>Domain</th>
+                                        <th>Reason</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blacklist-tbody">
+                                    <tr><td colspan="3" class="text-center font-muted">Loading list...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report Threat Tab -->
+            <section id="tab-report" class="tab-content">
+                <div class="centered-form-wrapper">
+                    <div class="card glass form-card max-width-600">
+                        <div class="card-header text-center">
+                            <div class="badge-icon bg-danger-gradient"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <h3>Report Unsafe Website</h3>
+                            <p class="font-muted">Manually flag a malicious URL to block it immediately across the extension network.</p>
+                        </div>
+                        
+                        <form id="report-form" class="report-form">
+                            <div class="form-group">
+                                <label for="report-url">Phishing / Malicious URL</label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-link"></i>
+                                    <input type="url" id="report-url" placeholder="https://secure-login-paypal.com/update" required>
+                                </div>
+                                <span class="input-help">Include the full address containing the protocol (http:// or https://)</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="report-reason">Reason for Reporting</label>
+                                <textarea id="report-reason" rows="4" placeholder="Briefly describe the threat (e.g., Fake login form, domain impersonating Netflix, virus warning scam...)" required></textarea>
+                            </div>
+
+                            <div id="report-alert-container"></div>
+
+                            <button type="submit" class="btn btn-danger btn-block margin-top-20" id="btn-submit-report">
+                                <span id="submit-text"><i class="fa-solid fa-paper-plane"></i> Submit Threat Report</span>
+                                <span id="submit-spinner" class="spinner hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
